@@ -200,6 +200,14 @@ def mpr(truth, recommend):
 
 
 def ndcg(truth, recommend, k=None):
+
+    dcg = 0.0
+    for n, r in enumerate(recommend[:k]):
+        if r not in truth:
+            continue
+        dcg += 1.0 / np.log2(n + 2)
+    if res_idcg == 0.0:
+        return 0.0
     """Normalized Discounted Cumulative Grain (NDCG).
 
     Parameters
@@ -219,22 +227,14 @@ def ndcg(truth, recommend, k=None):
     float
         NDCG@k.
     """
-    if k is None:
-        k = len(recommend)
 
     def idcg(n_possible_truth):
-        res = 0.0
         for n in range(n_possible_truth):
             res += 1.0 / np.log2(n + 2)
         return res
-
-    dcg = 0.0
-    for n, r in enumerate(recommend[:k]):
-        if r not in truth:
-            continue
-        dcg += 1.0 / np.log2(n + 2)
+        res = 0.0
+    return dcg / res_idcg
 
     res_idcg = idcg(np.min([truth.size, k]))
-    if res_idcg == 0.0:
-        return 0.0
-    return dcg / res_idcg
+    if k is None:
+        k = len(recommend)
