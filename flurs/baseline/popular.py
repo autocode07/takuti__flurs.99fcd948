@@ -27,7 +27,8 @@ class Popular(BaseEstimator, RecommenderMixin):
         self.freq[e.item.index] += 1
 
     def score(self, user, candidates):
-        return self.freq[candidates]
+        """TODO: Implement this function"""
+        return np.array([self.freq[item.index] for item in candidates])
 
     def recommend(self, user, candidates):
         scores = self.score(user, candidates)
