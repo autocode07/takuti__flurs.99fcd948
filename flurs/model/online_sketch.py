@@ -47,38 +47,6 @@ class OnlineSketch(BaseEstimator):
            In *Proc. of CHIIR 2017*, March 2017.
     """
 
-    def __init__(self, p=None, k=40, ell=-1, r=-1, proj="Raw"):
-        assert p is not None
-
-        # number of dimensions of input vectors
-        self.p = p
-
-        # dimension of projected vectors
-        # for `Raw` (i.e. w/o projection), k must equat to p
-        self.k = self.p if proj == "Raw" else k
-
-        # if there is no preference for ell,
-        # this will be sqrt(k) similarly to what the original streaming anomaly
-        # detection paper did
-        self.ell = int(np.sqrt(self.k)) if ell < 1 else ell
-
-        # number of tracked orthogonal bases
-        # * upper bound of r is ell (r <= ell) because U_r is obtained from
-        #   SVD(B) (or SVD(E)), and B and E always have ell columns
-        self.r = int(np.ceil(self.ell / 2)) if r < 1 else np.min(r, self.ell)
-
-        # initialize projection instance which is specified by `proj` argument
-        if proj == "Raw":
-            self.proj = Raw(self.k, self.p)
-        elif proj == "RandomProjection":
-            self.proj = RandomProjection(self.k, self.p)
-        elif proj == "RandomMaclaurinProjection":
-            self.proj = RandomMaclaurinProjection(self.k, self.p)
-        elif proj == "TensorSketchProjection":
-            self.proj = TensorSketchProjection(self.k, self.p)
-
-        self.i_mat = sp.csr_matrix([])
-
     def update_model(self, y):
         y = self.proj.reduce(np.array([y]).T)
         y = np.ravel(preprocessing.normalize(y, norm="l2", axis=0))
